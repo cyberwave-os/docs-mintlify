@@ -34,7 +34,7 @@ It's the full loop. Let's go.
 
   <Tab title="Cyberwave account">
     - A Cyberwave account ([request access here](https://cyberwave.com/request-early-access) if you don't have one)
-    - You'll log in from the CLI in a moment, no need to grab an API key by hand
+    - Use your Cyberwave email and password, or a workspace-scoped Cyberwave API token if you sign in with Google or GitHub.
   </Tab>
 </Tabs>
 
@@ -89,11 +89,25 @@ Install the CLI:
 curl -fsSL https://cyberwave.com/install.sh | bash
 ```
 
-Then run pair:
+Plug each arm directly into a USB port on the edge host. A hub can expose a serial port to macOS even when the edge driver cannot use the arm. See the [SO-101 hardware requirements](https://cyberwave.com/the-robot-studio/so101).
 
-```bash
-sudo cyberwave pair
+On **macOS**, start Docker Desktop and run `cyberwave pair` as your signed-in user. Edge Core installs a per-user LaunchAgent. On **Linux**, run `sudo cyberwave pair`.
+
+**Signed in with Google or GitHub?** In the [Cyberwave profile](https://cyberwave.com/profile), choose **Access → Create token** and select the workspace containing your SO-101 twin. On macOS, run this in the default zsh shell. Paste the token at the private prompt and press Return.
+
+```zsh
+(
+  read -rs 'pairing_token?Cyberwave API token: ' || exit 1
+  echo
+  cyberwave pair --token "$pairing_token"
+)
 ```
+
+If the CLI reports **Failed to list workspaces: Authentication failed**, pairing stopped before driver installation. Check the API URL shown by `cyberwave configure --show` against the deployment that issued the token. If the token was shared or revoked, replace it in **Profile → Access** and retry with the new value. The error alone cannot identify which credential problem occurred.
+
+**Prompt for an AI assistant**
+
+> Help me pair my SO-101 with Cyberwave. Check the edge host's OS, Docker status, USB topology and target workspace. Use the pairing command for that OS. If I use Google or GitHub, open Profile → Access in my signed-in browser and let me enter the token privately in my terminal. Keep secrets out of chat and logs. If authentication fails, record the failing step before retrying. Verify that the selected twin is online in Live and report which steps still need my input.
 
 That single command does a _lot_:
 
@@ -109,7 +123,7 @@ Just follow the prompts. When it asks you to pick a twin, choose the SO-101 you 
 <Check>
   When pairing finishes you should see your SO-101 and camera show up as
   **online** in the dashboard, with a green presence indicator. If they don't,
-  re-run `sudo cyberwave pair`. It's safe to run as many times as you need.
+  check the USB connections, then repeat the pairing command for your operating system.
 </Check>
 
 ---
