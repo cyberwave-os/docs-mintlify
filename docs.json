@@ -4,8 +4,25 @@
   "name": "Cyberwave Docs",
   "colors": {
     "primary": "#00b5dd",
-    "light": "#33cfef",
-    "dark": "#0091b1"
+    "light": "#1CCFF4",
+    "dark": "#0A7194"
+  },
+  "appearance": {
+    "default": "dark"
+  },
+  "background": {
+    "color": {
+      "light": "#FAFAFA",
+      "dark": "#080E1C"
+    }
+  },
+  "fonts": {
+    "heading": {
+      "family": "APK-Galeria",
+      "source": "/assets/fonts/APK-Galeria-Medium.woff2",
+      "format": "woff2",
+      "weight": 500
+    }
   },
   "favicon": "/favicon.svg",
   "navigation": {
@@ -91,10 +108,16 @@
             "group": "Simulate & test",
             "icon": "cube",
             "pages": [
-              "overview/hello-robot",
-              "overview/features/simulation",
-              "feature-reference/environment-editor/simulation-view",
-              "feature-reference/environment-editor/simulation-timing",
+              {
+                "group": "Playground and MuJoCo",
+                "icon": "hand",
+                "pages": [
+                  "overview/hello-robot",
+                  "overview/features/simulation",
+                  "feature-reference/environment-editor/simulation-view",
+                  "feature-reference/environment-editor/simulation-timing"
+                ]
+              },
               {
                 "group": "Environments & editor",
                 "icon": "map",
