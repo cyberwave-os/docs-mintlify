@@ -289,3 +289,8 @@ html.dark pre.shiki.dark-plus [style*="--shiki-dark:#DCDCAA"] {
 #content .welcome-start-heading > .not-prose {
   margin-block: 0;
 }
+
+/* The native nested dropdown supplies the label for the simulation section. */
+.sidebar-group-header:has(+ .sidebar-group button[data-nav-href="/overview/hello-robot"]) {
+  display: none;
+}
