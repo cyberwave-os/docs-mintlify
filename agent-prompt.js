@@ -4,7 +4,7 @@ document.addEventListener("click", async (event) => {
   const status = button.parentElement.querySelector("[data-agent-prompt-status]");
   try {
     await navigator.clipboard.writeText(button.dataset.agentPrompt);
-    button.textContent = "Copied!";
+    button.querySelector("[data-agent-prompt-label]").textContent = "Copied!";
     status.textContent = "Agent prompt copied to clipboard.";
     status.className = "sr-only";
   } catch {

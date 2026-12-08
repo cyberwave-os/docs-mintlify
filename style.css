@@ -1,3 +1,9 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&display=swap");
+
+body {
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+
 /* Disable C++ SDK sidebar link (Coming Soon) */
 #sidebar a[href="/sdks/cpp-sdk"] {
   pointer-events: none;
@@ -50,7 +56,7 @@
 
 /* Shared reading rhythm across documentation pages, excluding card titles. */
 #header {
-  padding-block-start: 1.5rem;
+  padding-block-start: 0.25rem;
   line-height: 1.5;
 }
 
@@ -160,9 +166,131 @@ html.dark #content .welcome-card [data-component-part="card-icon"] > svg {
 }
 
 #content .welcome-card:is(:hover, :focus-visible) [data-component-part="card-icon"] > svg {
-  background-color: #007b96;
+  background-color: #0a7194;
 }
 
 html.dark #content .welcome-card:is(:hover, :focus-visible) [data-component-part="card-icon"] > svg {
-  background-color: #33cfef;
+  background-color: #1ccff4;
+}
+
+/* Share the Cyberwave palette across Mermaid flowcharts and sequence diagrams. */
+.mermaid[data-processed="true"] {
+  --diagram-surface: #fafafa;
+  --diagram-panel: #ebfdff;
+  --diagram-ink: #333844;
+  --diagram-line: #0a7194;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+html.dark .mermaid[data-processed="true"] {
+  --diagram-surface: #080e1c;
+  --diagram-panel: #0e1424;
+  --diagram-ink: #eaebec;
+  --diagram-line: #1ccff4;
+}
+
+.mermaid svg :is(.node > .label-container, .actor, .activation0, .activation1, .activation2) {
+  fill: var(--diagram-panel) !important;
+  stroke: var(--diagram-line) !important;
+  rx: 8px;
+}
+
+.mermaid svg :is(.cluster > rect, .labelBox, .note) {
+  fill: var(--diagram-surface) !important;
+  stroke: var(--diagram-line) !important;
+  rx: 8px;
+}
+
+.mermaid svg :is(.flowchart-link, .actor-line, .messageLine0, .messageLine1, .loopLine) {
+  stroke: var(--diagram-line) !important;
+}
+
+.mermaid svg marker :is(path, polygon) {
+  fill: var(--diagram-line) !important;
+  stroke: var(--diagram-line) !important;
+}
+
+.mermaid svg :is(.nodeLabel, .cluster-label, .edgeLabel, .edgeLabel p) {
+  color: var(--diagram-ink) !important;
+}
+
+.mermaid svg :is(.edgeLabel, .edgeLabel p) {
+  background-color: var(--diagram-surface) !important;
+}
+
+.mermaid svg :is(.edgeLabel > rect, .labelBkg) {
+  fill: var(--diagram-surface) !important;
+}
+
+.mermaid svg :is(text.actor, .messageText, .noteText, .loopText, .labelText) {
+  fill: var(--diagram-ink) !important;
+  font-family: inherit !important;
+}
+
+/* Code blocks share the landing page's surfaces without changing token styles. */
+[data-component-part="code-block-root"] {
+  --snippet-surface: #f3f4f5;
+  --snippet-border: #d4d5d7;
+  background-color: var(--snippet-surface) !important;
+  border-color: var(--snippet-border) !important;
+}
+
+html.dark body [data-component-part="code-block-root"] {
+  --snippet-surface: #0e1424;
+  --snippet-border: #333844;
+  background-color: var(--snippet-surface) !important;
+}
+
+[data-component-part="code-block-root"] pre.shiki {
+  margin: 0;
+  background-color: transparent !important;
+}
+
+/* Recolor the default Shiki tokens while retaining syntax distinctions. */
+html:not(.dark) pre.shiki.github-light-default [style^="color:#CF222E"] {
+  color: #0a7194 !important;
+}
+
+html:not(.dark) pre.shiki.github-light-default [style^="color:#0A3069"] {
+  color: #125b78 !important;
+}
+
+html:not(.dark) pre.shiki.github-light-default [style^="color:#0550AE"] {
+  color: #6320e1 !important;
+}
+
+html.dark pre.shiki.dark-plus [style*="--shiki-dark:#C586C0"],
+html.dark pre.shiki.dark-plus [style*="--shiki-dark:#569CD6"] {
+  --shiki-dark: #63e5fd !important;
+}
+
+html.dark pre.shiki.dark-plus [style*="--shiki-dark:#CE9178"] {
+  --shiki-dark: #a2f2ff !important;
+}
+
+html.dark pre.shiki.dark-plus [style*="--shiki-dark:#6A9955"] {
+  --shiki-dark: #a3a5ab !important;
+}
+
+html.dark pre.shiki.dark-plus [style*="--shiki-dark:#DCDCAA"] {
+  --shiki-dark: #bb9dff !important;
+}
+
+#content .welcome-start-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: 2rem;
+}
+
+#content .welcome-start-heading > h2#start-here,
+#content .welcome-start-heading > .not-prose {
+  margin-block: 0;
+}
+
+/* The native nested dropdown supplies the label for the simulation section. */
+.sidebar-group-header:has(+ .sidebar-group button[data-nav-href="/overview/hello-robot"]) {
+  display: none;
 }
