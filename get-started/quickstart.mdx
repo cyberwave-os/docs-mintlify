@@ -12,41 +12,7 @@ or connect an agent you already use.
 
 **Build with the built-in agent.** Describe your scene, review what it creates,
 and refine it with follow-up prompts. You need a Cyberwave account and a browser;
-no API key or coding-agent installation is required. The first two steps create
-a free inspection scene. The optional MuJoCo steps require [credits](/billing/credits).
-
-## 1. Open your workspace
-
-[Create a Cyberwave account](https://cyberwave.com/signup), finish verification,
-and create or join a workspace. On the [dashboard](https://cyberwave.com/dashboard),
-find **What do you want to build?** and select the workspace for your scene.
-You can start directly from this prompt box; creating a blank environment first
-is optional.
-
-## 2. Describe your scene
-
-Paste this into **Describe the environment you want to create**, then select
-**Build environment**:
-
-```text
-Build a simple inspection scene with a Unitree Go2, an RGB camera facing it,
-two orange boxes beside the robot, and a flat floor beneath them.
-Leave a clear path in front of the Go2.
-Use catalog assets and simple primitives. Do not start simulation or connect
-physical hardware yet.
-```
-
-The editor opens while the assistant builds. If the editor tour appears, choose
-**Later** to follow this walkthrough, or take the tour first. Watch the assistant
-find assets and apply scene changes. Review any proposed changes or
-confirmation cards before accepting them. Wait for the final build summary,
-since the agent may revise its asset choices during its checks.
-
-<Check>
-  Your first scene is ready when the editor shows one Unitree Go2, one RGB
-  camera, two orange boxes and a floor. The scene is saved in your workspace.
-  You can stop here or continue to simulate motion and capture a camera frame.
-</Check>
+no API key or coding-agent installation is required.
 
 ## Watch the browser walkthrough
 
@@ -83,6 +49,34 @@ results demonstrated in this video.
   **2:05 — Keep building.** Continue below, or use the optional external-agent
   and Python paths.
 </Accordion>
+
+## 1. Open your workspace
+
+[Create a Cyberwave account](https://cyberwave.com/signup), finish verification,
+and create or join a workspace. On the [dashboard](https://cyberwave.com/dashboard),
+find **What do you want to build?** and select the workspace for your scene.
+You can start directly from this prompt box; creating a blank environment first
+is optional.
+
+## 2. Describe your scene
+
+Paste this into **Describe the environment you want to create**, then select
+**Build environment**:
+
+```text
+Build a simple inspection scene with a Unitree Go2, an RGB camera facing it,
+two orange boxes beside the robot, and a flat floor beneath them.
+Leave a clear path in front of the Go2.
+Use catalog assets and simple primitives. Do not start simulation or connect
+physical hardware yet.
+```
+
+The editor opens while the assistant builds. If the editor tour appears, choose
+**Later** to follow this walkthrough, or take the tour first. Watch the assistant
+find assets and apply scene changes. Review any proposed
+changes or confirmation cards before accepting them. Check the scene itself:
+you should see one Go2, one camera, two orange boxes and a floor. Wait for the
+final build summary; the agent may revise its asset choices during its checks.
 
 **Try a follow-up:** in **Edit** mode, open the right-hand **Assistant** panel.
 Its heading should say **Environment assistant**. If hidden, use **Panels** to
@@ -129,23 +123,23 @@ are separate steps below.
   [Explore asset creation](/feature-reference/environment-editor/assistant-asset-generation).
 </Accordion>
 
-## Optional: Move the Go2 and capture a camera frame
+## 3. Ask the robot to act
 
-You'll need the scene above and [workspace credits](/billing/credits) to start
-MuJoCo. By the end, you'll have checked the Go2's pose after a short movement
-and opened a fresh frame from the scene's RGB camera. For a free browser
-exercise with editor controls, try [Playground with an SO-101](/overview/hello-robot).
-
-### Move the Go2
-
-Switch to **Simulate** and choose **Ask the agent** from the header **AI** menu.
-Ask it to inspect readiness first:
+Scene editing places objects. To make the robot act, switch to **Simulate** and
+choose **Ask the agent** from the header **AI** menu. Ask it to inspect readiness first:
 
 ```text
 Inspect this Go2's simulation readiness and available controls.
 Explain anything missing and which simulation engine this task needs.
 Do not start compute or execute movement yet.
 ```
+
+<Note>
+  **MuJoCo** starts billable cloud compute and needs [credits](/billing/credits).
+  The free **Playground** supports kinematic motion but does not render camera
+  frames. Check your workspace balance and review preparation requirements
+  before starting MuJoCo. Stop it when you finish.
+</Note>
 
 When readiness checks pass, start a bounded MuJoCo session in the simulation
 controls. Then ask:
@@ -168,7 +162,7 @@ explain what failed.
 of one controllable joint within its limits. Review and approve that action.
 
 
-### Capture a camera frame
+## 4. Inspect the camera view
 
 Check the RGB camera's simulation readiness before starting the camera test.
 If the viewer reports **needs simulation setup**, open **Fix simulation** and
@@ -189,12 +183,10 @@ or follow the reported readiness issue; a scene preview alone does not complete
 this step.
 
 
-### Stop the simulation
+## 5. Stop and keep building
 
 Stop the simulation in the environment controls and confirm **No active simulation**.
 Your environment remains available for further editing.
-
-## Keep building
 
 Return to **Edit → Assistant** to change the scene or ask for a workflow draft:
 

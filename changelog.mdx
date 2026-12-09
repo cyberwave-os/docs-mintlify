@@ -1,23 +1,28 @@
 ---
 title: "Changelog"
-description: "Cyberwave releases, SDK updates, and migration notes."
+description: "Product updates and announcements"
 rss: true
 icon: "clock-rotate-left"
 ---
 
-<Update label="November 27, 2026">
+{/* TODO(deploy day): replace "TODO: deploy date" with the real date label (e.g. "November 12, 2026") when the MCP server, SDK 0.7.5 and CLI 0.12.10 ship. */}
+<Update label="TODO: deploy date">
 
-## Python SDK 0.7.6
+## MCP server 0.3.0: 23 tools removed
 
-- **Recording downloads** can wait for playback artifacts to become available. Call `cw.environments.recordings.get(item, wait=120)` to poll for up to 120 seconds on deployments that return a retry interval. Use `item.will_never_be_playable` to skip finalized recordings that cannot be played.
-- **H.264 camera streaming** can forward encoded video from GStreamer over WebRTC without re-encoding. Install `cyberwave[gstreamer]` and the system GStreamer plugins, then use `GStreamerH264CameraStreamer` for compatible sources such as RTSP cameras.
-- **Structured metrics** now accept strings of up to 256 characters alongside numeric and Boolean values.
+The hosted MCP server no longer registers the tools below. A call to a removed
+name returns an unknown-tool error. Agents that re-read `tools/list` each
+session find the replacements on their own; saved prompts and scripted clients
+need updating.
 
-Upgrade with `pip install --upgrade cyberwave`. [Python SDK 0.7.6 on PyPI](https://pypi.org/project/cyberwave/0.7.6/).
-
-</Update>
-
-<Update label="November 12, 2026">
+| Removed | Use instead |
+|---|---|
+| `cw_list_twins`, `cw_resolve_twin`, `cw_list_areas`, `cw_list_waypoints`, `cw_list_procedural_primitives` | `cw_list_environment_entities` (filter with `entity_type`, `name` or `entity_id`) |
+| `cw_search_workflow_templates` | `cw_list_workflows` with `query` |
+| `cw_create_area`, `cw_create_waypoint`, `cw_create_procedural_primitive`, `cw_add_twin_to_environment`, `cw_edit_position`, `cw_edit_rotation`, `cw_transform_environment_object`, `cw_resize_area`, `cw_update_environment_entity_properties`, `cw_plan_scene` | `cw_edit_environment` |
+| `cw_set_joint`, `cw_motion_pose`, `cw_navigation_goto`, `cw_navigation_stop`, `cw_resolve_control_route` | `cw_plan_control_action`, then `cw_dispatch_control_action` |
+| `cw_capture_frames` | `cw_capture_frame` |
+| `cw_set_asset_capabilities` | No replacement |
 
 ## Python SDK 0.7.5
 
@@ -27,38 +32,30 @@ Upgrade with `pip install --upgrade cyberwave`. [Python SDK 0.7.6 on PyPI](https
 - REST calls now enforce their timeouts.
 - `paho-mqtt` is capped at `<=2.2.0`.
 - REST calls use the operating system's CA store when it is usable, so CAs
-  installed on the host work again.
+  installed on the host (TLS-inspecting proxies, private backends) work again.
   `SSL_CERT_FILE` and `SSL_CERT_DIR` still take precedence.
 
 ## CLI 0.12.10
 
-Every command now uses the saved API URL. If you enter the dashboard URL, the CLI prompts you to use the API URL.
+The saved backend URL is now used by every command. A web-app URL (for example
+the dashboard address) is rejected with a message naming the API URL to use.
 
 </Update>
 
-<Update label="MCP server 0.3.0">
+<Update label="Unreleased">
 
-## MCP tool migration
+## Joint-state writes reject unknown joint names
 
-If your integration uses MCP server 0.3.0, update saved prompts and scripts to use the current tools. See the [MCP server reference](/overview/tools/mcp-server).
-
-- Use `cw_list_environment_entities` (filter with `entity_type`, `name` or `entity_id`) in place of `cw_list_twins`, `cw_resolve_twin`, `cw_list_areas`, `cw_list_waypoints`, `cw_list_procedural_primitives`.
-- Use `cw_list_workflows` with `query` in place of `cw_search_workflow_templates`.
-- Use `cw_edit_environment` in place of `cw_create_area`, `cw_create_waypoint`, `cw_create_procedural_primitive`, `cw_add_twin_to_environment`, `cw_edit_position`, `cw_edit_rotation`, `cw_transform_environment_object`, `cw_resize_area`, `cw_update_environment_entity_properties`, `cw_plan_scene`.
-- Use `cw_plan_control_action`, then `cw_dispatch_control_action` in place of `cw_set_joint`, `cw_motion_pose`, `cw_navigation_goto`, `cw_navigation_stop`, `cw_resolve_control_route`.
-- Use `cw_capture_frame` in place of `cw_capture_frames`.
-- `cw_set_asset_capabilities` has no replacement.
-
-</Update>
-
-<Update label="October 26, 2026">
-
-## Python SDK 0.7.4
-
-- **Governed twin commands** use `twin.commands.send()` to submit typed commands through the API and receive a status and audit ID. Set `timeout_s` to wait for a driver reply.
-- **MQTT v5 request and response** is available through `twin.commands.request()` for compatible drivers and `cw.mqtt.request()` for other topics.
-
-[Python SDK 0.7.4 on PyPI](https://pypi.org/project/cyberwave/0.7.4/).
+`PUT /api/v1/twins/{uuid}/joint_states` now returns `400` when none of the
+supplied joint names exist in the twin's schema. Previously it returned `200`
+and wrote nothing. The error lists the unknown names and the expected
+controllable joints. The usual cause is sending URDF joint names where the
+twin's schema names are expected. A payload where at least one name matches
+still applies partially, and twins with no controllable joints still accept any
+payload. MQTT joint-state topics are unaffected. Before deploying, check
+scripts that call this endpoint directly (for example through the Python SDK's
+generated `src_app_api_urdf_update_twin_joint_states`). See
+[Twin joint home positions](/feature-reference/twin-joint-home-positions).
 
 </Update>
 
@@ -66,66 +63,66 @@ If your integration uses MCP server 0.3.0, update saved prompts and scripts to u
 
 ## New Features
 
-- **Autonomous robot policy training**: Introduced an end-to-end foundation for training and deploying reinforcement-learning robot policies in Cyberwave Sim — a guided skill-teaching flow, automatic evaluation replays with measured acceptance evidence, and a trained-policy deployment handoff UX. Ships with initial coverage for Kinova arm manipulation, Go2/quadruped locomotion (including stair climbing), Boston Dynamics Spot autonomous mapping and navigation, and command-level drone flight policies.
-- **Occupancy map generation from authored environments**: New API to generate an occupancy/obstacle map directly from an environment's authored geometry, with a no-store preview option, so robots can be given a navigable map before any physical mapping run.
-- **Save and replay simulation runs**: Simulation sessions can now be saved as replays with streamlined viewer controls and smooth export, so a run can be reviewed after the fact instead of only watched live.
-- **Simulation view**: A running simulation now offers a "Simulation view" that streams MuJoCo's own physics-accurate render of the scene into the environment viewer, aimed freely by the browser — useful for seeing what the physics engine actually sees, even for robots with no camera of their own.
-- **Boston Dynamics Spot in simulation**: Added simulated support for the Boston Dynamics Spot quadruped, including runtime deployment wiring and autonomous mapping/navigation in Cyberwave Sim.
-- **Cyberwave iOS app with CyberScan**: Launched a new iOS app featuring CyberScan — LiDAR point-cloud capture, LiDAR mesh (GLB) capture, guided Object Capture, spatial capture filters with provenance, and environment-matching styling.
-- **GPS-referenced camera pose streaming**: DJI drone camera/gimbal pose can now be resolved against GPS and streamed as part of a twin's telemetry, along with a new partner video connector and a twin GPS-binding panel in the editor.
-- **Scene multiselect, groups, and spatial arrangement**: The environment editor now supports selecting multiple scene objects at once, grouping them, and arranging groups spatially, with a redesigned scene objects panel.
-- **GPS map waypoint authoring**: Waypoints can now be placed directly on the GPS map overlay in both edit and live mode.
-- **Move Twin area inspection missions**: Extended the Move Twin workflow node with reusable area-inspection missions, so a single authored area can be reused across multiple mission runs.
-- **Simulated acoustic sensors**: Added routing for simulated acoustic/audio sensors in Cyberwave Sim, including persisted audio recordings from simulated runs.
-- **Partner Agent-to-Agent (A2A) task API**: Partners can now submit a natural-language task over a JSON-RPC endpoint and receive a live streaming (SSE) progress feed as Cyberwave dispatches and executes it across one or more robots.
-- **Google Cloud Marketplace billing**: Added secure Google Cloud Marketplace purchase activation, organization linking, lifecycle reconciliation, and usage metering so customers can buy and manage Cyberwave through Google Cloud.
-- **Microsoft Marketplace billing**: Completed Microsoft Marketplace SaaS purchase validation, fulfillment, and usage metering, enabling customers to purchase and be billed for Cyberwave through Azure Marketplace.
+- **Autonomous robot policy training**: Introduced an end-to-end foundation for training and deploying reinforcement-learning robot policies in Cyberwave Sim — a guided skill-teaching flow, automatic evaluation replays with measured acceptance evidence, and a trained-policy deployment handoff UX. Ships with initial coverage for Kinova arm manipulation, Go2/quadruped locomotion (including stair climbing), Boston Dynamics Spot autonomous mapping and navigation, and command-level drone flight policies (#4007).
+- **Occupancy map generation from authored environments**: New API to generate an occupancy/obstacle map directly from an environment's authored geometry, with a no-store preview option, so robots can be given a navigable map before any physical mapping run (#4084).
+- **Save and replay simulation runs**: Simulation sessions can now be saved as replays with streamlined viewer controls and smooth export, so a run can be reviewed after the fact instead of only watched live (#4066).
+- **Simulation view**: A running simulation now offers a "Simulation view" that streams MuJoCo's own physics-accurate render of the scene into the environment viewer, aimed freely by the browser — useful for seeing what the physics engine actually sees, even for robots with no camera of their own (#3978).
+- **Boston Dynamics Spot in simulation**: Added simulated support for the Boston Dynamics Spot quadruped, including runtime deployment wiring and autonomous mapping/navigation in Cyberwave Sim (#3998).
+- **Cyberwave iOS app with CyberScan**: Launched a new iOS app featuring CyberScan — LiDAR point-cloud capture, LiDAR mesh (GLB) capture, guided Object Capture, spatial capture filters with provenance, and environment-matching styling (#4019).
+- **GPS-referenced camera pose streaming**: DJI drone camera/gimbal pose can now be resolved against GPS and streamed as part of a twin's telemetry, along with a new partner video connector and a twin GPS-binding panel in the editor (#3933).
+- **Scene multiselect, groups, and spatial arrangement**: The environment editor now supports selecting multiple scene objects at once, grouping them, and arranging groups spatially, with a redesigned scene objects panel (#3989).
+- **GPS map waypoint authoring**: Waypoints can now be placed directly on the GPS map overlay in both edit and live mode (#4017).
+- **Move Twin area inspection missions**: Extended the Move Twin workflow node with reusable area-inspection missions, so a single authored area can be reused across multiple mission runs (#3887).
+- **Simulated acoustic sensors**: Added routing for simulated acoustic/audio sensors in Cyberwave Sim, including persisted audio recordings from simulated runs (#3847).
+- **Partner Agent-to-Agent (A2A) task API**: Partners can now submit a natural-language task over a JSON-RPC endpoint and receive a live streaming (SSE) progress feed as Cyberwave dispatches and executes it across one or more robots (#3858).
+- **Google Cloud Marketplace billing**: Added secure Google Cloud Marketplace purchase activation, organization linking, lifecycle reconciliation, and usage metering so customers can buy and manage Cyberwave through Google Cloud (#4170).
+- **Microsoft Marketplace billing**: Completed Microsoft Marketplace SaaS purchase validation, fulfillment, and usage metering, enabling customers to purchase and be billed for Cyberwave through Azure Marketplace (#3819).
 
 ## Feature Improvements
 
 ### Platform
 
-- **Explicit fixed-base control for procedural primitives**: Procedural primitives (spheres, cubes, walls, etc.) now have an explicit, discoverable "fixed base" toggle instead of relying on undocumented internal parameters, matching the control twins already had.
-- **Simulation view toggle**: Added a toggle, with per-environment persistence, to show or hide the live MuJoCo render during a simulation, independent of the reconstructed 3D scene view.
-- **Configurable range-sensor self-hit handling**: Range/LiDAR-style sensors can now be configured to re-cast beams that hit the robot's own geometry, so they report what's actually behind the robot instead of a self-hit.
-- **Dynamic simulation provisioning timeout**: Simulation startup timeout now scales with scene size (twin/camera count) instead of a flat window, so larger scenes get enough time to load instead of being killed by the watchdog prematurely.
-- **Executions gallery view**: The standalone Captures tab has been folded into Executions as a "Gallery" view, so browsing captures across runs and browsing run history now live in one place.
-- **Duplicate procedural primitives**: Procedural primitives in the environment editor can now be duplicated directly.
-- **Telemetry endpoint available outside active missions**: The telemetry streaming endpoint now works even when a robot is not currently running a mission, rather than only during one.
+- **Explicit fixed-base control for procedural primitives**: Procedural primitives (spheres, cubes, walls, etc.) now have an explicit, discoverable "fixed base" toggle instead of relying on undocumented internal parameters, matching the control twins already had (#4047).
+- **Simulation view toggle**: Added a toggle, with per-environment persistence, to show or hide the live MuJoCo render during a simulation, independent of the reconstructed 3D scene view (#4032).
+- **Configurable range-sensor self-hit handling**: Range/LiDAR-style sensors can now be configured to re-cast beams that hit the robot's own geometry, so they report what's actually behind the robot instead of a self-hit (#4039).
+- **Dynamic simulation provisioning timeout**: Simulation startup timeout now scales with scene size (twin/camera count) instead of a flat window, so larger scenes get enough time to load instead of being killed by the watchdog prematurely (#3995).
+- **Executions gallery view**: The standalone Captures tab has been folded into Executions as a "Gallery" view, so browsing captures across runs and browsing run history now live in one place (#3953).
+- **Duplicate procedural primitives**: Procedural primitives in the environment editor can now be duplicated directly (#3958).
+- **Telemetry endpoint available outside active missions**: The telemetry streaming endpoint now works even when a robot is not currently running a mission, rather than only during one (#3939).
 - **Removed a duplicate keyboard controller panel**: The environment viewer no longer draws its own floating keyboard-controller overlay on top of the one already shown in the Controllers tab.
 
 ### Edge & Drivers
 
-- **Retired the `preview` message source type**: MQTT payloads now stamp `edit` for preview-mode authoring, and `preview` is no longer an accepted value. Preview mode itself is unchanged. Publishers still sending `preview` should switch to `edit`; see [source types](/api-reference/mqtt/main#source-types) for the seven supported values.
-- **Rail bogie controller**: Added a dedicated position-based controller for the rail bogie asset and tuned its control gains for the asset's real operating envelope.
+- **Retired the `preview` message source type**: MQTT payloads now stamp `edit` for preview-mode authoring, and `preview` is no longer an accepted value. Preview mode itself is unchanged. Publishers still sending `preview` should switch to `edit`; see [source types](/api-reference/mqtt/main#source-types) for the seven supported values (#4015).
+- **Rail bogie controller**: Added a dedicated position-based controller for the rail bogie asset and tuned its control gains for the asset's real operating envelope (#3966, #3970).
 
 ### SDK
 
-- **Improved agent tool response serialization**: Fixed the SDK's object-to-JSON conversion so results returned through AI-assistant/agent tool calls carry the real object data instead of silently coming back as empty dictionaries.
+- **Improved agent tool response serialization**: Fixed the SDK's object-to-JSON conversion so results returned through AI-assistant/agent tool calls carry the real object data instead of silently coming back as empty dictionaries (#4042).
 
 ## Bug Fixes
 
-- Restored Go2 mapping controls in Live mode after a regression, and surfaced mapping controls in Simulate mode too.
-- Fixed the DJI drone QR pairing flow and pairing dialog.
-- Fixed Move Twin workflows with "take picture on arrival" sometimes reporting failure even though the robot arrived and the photo was captured and uploaded successfully, affecting navigation-triggered captures on both edge and cloud execution.
-- Fixed workflow executions getting stuck or timing out because MQTT callback handling could block on the same thread needed to receive the very messages a workflow was waiting for.
-- Fixed stationary robotic arms crashing, or being routed to the wrong motion planner, when executing a Move Twin workflow: cloud/simulation inverse kinematics is now correctly scoped to simulation targets, and waypoints are rebased into the correct reference frame for live hardware.
-- Fixed Kinova arm waypoint navigation issues in Live mode.
-- Fixed a small jog command being rejected, and the arm not moving, when a continuous Kinova joint's commanded angle crossed the ±π wrap boundary.
-- Fixed users getting stuck indefinitely in the "try a real robot" queue in Labs when the associated edge device went offline, with no way for the queue to drain.
-- Fixed URDF/asset ZIP uploads failing when the archive contained symlinked files.
-- Raised the URDF ZIP upload size limit so large full-mesh robot assets such as the Unitree G1 are no longer rejected on import.
-- Fixed large URDF package uploads timing out during catalog sync because the signed-URL upload path allowed less processing time than the multipart path for the same server-side work.
-- Fixed multi-object OBJ mesh files only rendering their first object/group when exported into a MuJoCo simulation scene.
-- Fixed a memory leak in the environment viewer where 3D renderers and mesh geometry were not released on unmount, causing heap growth in scenes with many twins and camera views.
-- Fixed GPS telemetry incorrectly recording a "no fix" GPS reading as zero coordinates instead of null, which could look like a valid position at (0, 0).
-- Fixed environment simulation preview thumbnails using an inconsistent zoom factor.
-- Fixed newly bootstrapped controller policies not getting a default simulation backend assigned to their linked assets, which could leave simulation policy resolution without a route.
-- Fixed the live camera-frame endpoint for MuJoCo simulations so frames are reliably available in both local and cloud scenarios.
-- Corrected the IMU driver example so it reports realistic source types instead of an invalid placeholder value.
-- Corrected the MQTT documentation, which had been recommending a placeholder broker username that could break authentication depending on deployment configuration.
-- Fixed a crash-on-exit in the Python SDK's Zenoh data bus backend when closing a connection with an in-flight publisher thread.
-- Fixed simulation recordings dropping or misaligning capture windows and sensor timestamps.
+- Restored Go2 mapping controls in Live mode after a regression, and surfaced mapping controls in Simulate mode too (#4088).
+- Fixed the DJI drone QR pairing flow and pairing dialog (#4089, #4085).
+- Fixed Move Twin workflows with "take picture on arrival" sometimes reporting failure even though the robot arrived and the photo was captured and uploaded successfully, affecting navigation-triggered captures on both edge and cloud execution (#4044, #4034, #4031, #4002).
+- Fixed workflow executions getting stuck or timing out because MQTT callback handling could block on the same thread needed to receive the very messages a workflow was waiting for (#4041, #4040).
+- Fixed stationary robotic arms crashing, or being routed to the wrong motion planner, when executing a Move Twin workflow: cloud/simulation inverse kinematics is now correctly scoped to simulation targets, and waypoints are rebased into the correct reference frame for live hardware (#3951, #3990).
+- Fixed Kinova arm waypoint navigation issues in Live mode (#4000).
+- Fixed a small jog command being rejected, and the arm not moving, when a continuous Kinova joint's commanded angle crossed the ±π wrap boundary (#3928).
+- Fixed users getting stuck indefinitely in the "try a real robot" queue in Labs when the associated edge device went offline, with no way for the queue to drain (#3981).
+- Fixed URDF/asset ZIP uploads failing when the archive contained symlinked files (#3722).
+- Raised the URDF ZIP upload size limit so large full-mesh robot assets such as the Unitree G1 are no longer rejected on import (#3721).
+- Fixed large URDF package uploads timing out during catalog sync because the signed-URL upload path allowed less processing time than the multipart path for the same server-side work (#3988).
+- Fixed multi-object OBJ mesh files only rendering their first object/group when exported into a MuJoCo simulation scene (#3977).
+- Fixed a memory leak in the environment viewer where 3D renderers and mesh geometry were not released on unmount, causing heap growth in scenes with many twins and camera views (#3945).
+- Fixed GPS telemetry incorrectly recording a "no fix" GPS reading as zero coordinates instead of null, which could look like a valid position at (0, 0) (#3930).
+- Fixed environment simulation preview thumbnails using an inconsistent zoom factor (#3959).
+- Fixed newly bootstrapped controller policies not getting a default simulation backend assigned to their linked assets, which could leave simulation policy resolution without a route (#4074).
+- Fixed the live camera-frame endpoint for MuJoCo simulations so frames are reliably available in both local and cloud scenarios (#4045).
+- Corrected the IMU driver example so it reports realistic source types instead of an invalid placeholder value (#4022).
+- Corrected the MQTT documentation, which had been recommending a placeholder broker username that could break authentication depending on deployment configuration (#3937).
+- Fixed a crash-on-exit in the Python SDK's Zenoh data bus backend when closing a connection with an in-flight publisher thread (#3984).
+- Fixed simulation recordings dropping or misaligning capture windows and sensor timestamps (#4072).
 
 </Update>
 
@@ -145,7 +142,7 @@ If your integration uses MCP server 0.3.0, update saved prompts and scripts to u
 - **Autosave for simulation stream profiles and the workflow editor**: The simulation stream profile panel and manager now autosave changes (debounced) with a live pending/saving/saved status indicator instead of requiring an explicit save action; the workflow editor was extended to use the same autosave mechanism.
 - **Clearer workflow run failures**: When an inline "Run workflow" action fails validation (e.g. a required input isn't mapped), the failure toast now shows the actual reason instead of a generic error.
 - **Primitive assets are easier to place**: Procedural primitives (spheres, cubes, walls, and other shapes) now spawn correctly grounded instead of half-buried, drag smoothly in the editor instead of jerking, and are auto-placed in a collision-free spot near the origin when created programmatically.
-- **Attachments carry integrity metadata**: Uploaded attachments now record a SHA-256 checksum and size at upload time, exposed via the API.
+- **Attachments carry integrity metadata**: Uploaded attachments now record a SHA-256 checksum and size at upload time, exposed via the API (#3357).
 
 ### Edge & Drivers
 
@@ -153,7 +150,7 @@ If your integration uses MCP server 0.3.0, update saved prompts and scripts to u
 - **Kinova Gen3 reliability**: Fixed a boot-time race that could crash the driver on power-cycle, smoothed out teleop motion under CPU/timer jitter, and corrected the default camera sensor id used for pose estimation.
 - **UGV Beast streaming fix**: The UGV bridge now sources twin/environment/sensor identity from the edge-core twin configuration instead of the driver's local mapping file, fixing a mismatch that broke the camera WebRTC stream.
 - **SO-101 fixes**: Restored continuous hold-to-move keyboard teleop (a recent change had reduced it to one step per key press), and fixed a heartbeat regression that could show the robot as disconnected after edge-core updates.
-- **Go2 cloud simulation routing**: Go2 environment simulations now always run through the dedicated Go2 simulation runtime instead of occasionally falling back to a generic simulator profile.
+- **Go2 cloud simulation routing**: Go2 environment simulations now always run through the dedicated Go2 simulation runtime instead of occasionally falling back to a generic simulator profile (#3395).
 - **Workflow node fixes**: `object_pose`'s `target_frame` input is no longer silently ignored when configured through the node inspector, the node can also accept a fixed depth value as a stand-in when a depth sensor isn't available, and the `annotate` node now accepts raw camera frames in addition to encoded images.
 - **Media snapshot codec support**: Live camera snapshots now support VP8/VP9 streams in addition to H.264.
 
@@ -183,7 +180,7 @@ If your integration uses MCP server 0.3.0, update saved prompts and scripts to u
 
 ## Docs
 
-- [Native Microphone Driver](/feature-reference/edge/drivers/native-microphone-driver) documents the two contracts and the fallback relay with concrete payloads.
+- [Native Microphone Driver](/feature-reference/edge/drivers/native-microphone-driver) and the [generic-microphone driver README](https://github.com/cyberwave-os/cyberwave/tree/main/cyberwave-edge-runtime/runtime-services/drivers/native/cyberwave/generic-microphone) document the two contracts and the fallback relay with concrete payloads.
 - [Recorder node](/feature-reference/workflows/recorder) cross-references the audio widget so it's clear all three callers (FE REC, Recorder node, driver fallback) converge on the same media-service handler and the same `webrtc-command/status` ACK.
 
 </Update>
@@ -200,7 +197,7 @@ If your integration uses MCP server 0.3.0, update saved prompts and scripts to u
 
 ## Docs
 
-- The [drones overview](/overview/drones) covers the full alert taxonomy (`driver_action_failed` / `driver_command_rejected` / `driver_aircraft_not_moving` / `driver_dispatch_exception` / `landing_confirmation_required`) and the operator's pre-flight reminder to keep the alerts panel open.
+- The [drones overview](/overview/drones) and the [Cyberwave Edge for DJI driver README](https://github.com/cyberwave-os/cyberwave/tree/main/cyberwave-edge-nodes/cyberwave-edge-dji-mini-android) carry the full alert taxonomy (`driver_action_failed` / `driver_command_rejected` / `driver_aircraft_not_moving` / `driver_dispatch_exception` / `landing_confirmation_required`) and the operator's pre-flight reminder to keep the alerts panel open.
 
 </Update>
 
@@ -240,7 +237,7 @@ The `controller:dji-keyboard:v1` policy carries the requirement under `metadata.
 ## Docs
 
 - The [drones overview](/overview/drones) now documents the off-RC teleoperation opt-in flag, the safety story, and the RC-always-wins contention model alongside the existing PX4 / simulator continuous-stick path.
-- See the [drones overview](/overview/drones) for the Virtual Stick controls and pre-flight guidance.
+- The [Cyberwave Edge for DJI driver README](https://github.com/cyberwave-os/cyberwave/tree/main/cyberwave-edge-nodes/cyberwave-edge-dji-mini-android) carries the full Virtual Stick safety story, the W/S/A/D/Q/E/R/F keyboard layout, and the pre-flight checklist.
 
 </Update>
 
@@ -248,32 +245,33 @@ The `controller:dji-keyboard:v1` policy carries the requirement under `metadata.
 
 ## New Features
 
-- **Edge workflow automation for spatial intelligence**: Added spatial zones, Timed Condition gates, edge-side dwell/timeout/debounce execution, live zone overlays, capture-frame authoring, and compile-time model compatibility checks for camera-frame workflows. This turns intrusion detection and zone-aware perception into an end-to-end workflow pattern across backend, frontend, edge workers, SDK channels, and docs.
-- **Datasets and robot recording playgrounds**: Introduced dataset import with Hugging Face/LeRobot focus, dataset slug/visibility/source metadata, SDK schema support, and visualizer/playground pages for LeRobot and Cyberwave-format datasets with episode playback, video panes, URDF/joint context, and long-recording streaming improvements.
-- **Commerce and template foundations**: Added asset pricing, currency selection, environment monthly cost previews, hardware purchase/rental guidance, organization billing details, delivery addresses, and richer environment/workflow template publishing and cloning flows.
-- **New edge/device integrations**: Added the first DJI Mini Android app with DJI telemetry, WebRTC video, Cyberwave MQTT/REST streaming; added a native microphone driver with Whisper STT cloud-model wiring; added the PI05 OpenArm cloud node; and improved GO2 ROS 2 driver setup for dynamic IPs.
+- **Edge workflow automation for spatial intelligence**: Added spatial zones, Timed Condition gates, edge-side dwell/timeout/debounce execution, live zone overlays, capture-frame authoring, and compile-time model compatibility checks for camera-frame workflows. This turns intrusion detection and zone-aware perception into an end-to-end workflow pattern across backend, frontend, edge workers, SDK channels, and docs (#2080, #2082, #2085, #2088, #2089, #2093, #2113, #2122, #2153, #2155, #2156).
+- **Datasets and robot recording playgrounds**: Introduced dataset import with Hugging Face/LeRobot focus, dataset slug/visibility/source metadata, SDK schema support, and visualizer/playground pages for LeRobot and Cyberwave-format datasets with episode playback, video panes, URDF/joint context, and long-recording streaming improvements (#2038, #2047, #2051, #2069).
+- **Commerce and template foundations**: Added asset pricing, currency selection, environment monthly cost previews, hardware purchase/rental guidance, organization billing details, delivery addresses, and richer environment/workflow template publishing and cloning flows (#2068, #2101, #2111, #2119, #2154).
+- **New edge/device integrations**: Added the first DJI Mini Android app with DJI telemetry, WebRTC video, Cyberwave MQTT/REST streaming, APK publishing, and smoke-test CI; added a native microphone driver with Whisper STT cloud-model wiring; added the PI05 OpenArm cloud node; and improved GO2 ROS 2 driver setup for dynamic IPs (#2096, #2117, #2004, #2026, #2097).
 
 ## Feature Improvements
 
 ### Platform
 
-- **Workflow authoring polish**: Workflow creation can start from templates or generated mission waypoints; the environment workbench, node library, canvas previews, node I/O strips, wired/available port grouping, missing-configuration hints, hover tooltips, and right-side inspector were substantially refined for faster graph authoring.
-- **Workflow semantics and edge sync clarity**: Workflows now derive environment behavior from bindings instead of the legacy `kind` field, support multi-twin perception on edge, publish `sync_workflows` immediately when run-on-edge workflows activate, and expose operator-triggered sync from the twin editor plus an `--edge-active` CLI filter.
-- **Environment and template UX**: The create-environment flow was redesigned into a full-screen multi-step experience, AI environment creation now opens the assistant on a blank environment, public templates clone correctly across workspaces, and template publishing supports public/workspace visibility with workflow summaries.
-- **Edge device observability**: The Edge Devices tab now follows live MQTT heartbeats, shows host/IP/uptime/stream health, filters archived tombstones, uses a compact row layout, and updates backend edge heartbeat state from `edge_health` messages.
-- **Model and catalog UX**: ML models now expose a typed edge runtime selector; the model picker has higher-contrast filters, tokenized search, and greys out edge-incompatible models in camera-frame chains with clear reasons and override affordances.
-- **Operator controls**: Added cloud-recording toggles per twin, an alert-overlay visibility toggle, live-mode hardware-dialog suppression when hardware already exists, improved onboarding overlay dark-mode readability, and route-safe environment creation redirects.
+- **Workflow authoring polish**: Workflow creation can start from templates or generated mission waypoints; the environment workbench, node library, canvas previews, node I/O strips, wired/available port grouping, missing-configuration hints, hover tooltips, and right-side inspector were substantially refined for faster graph authoring (#2048, #2052, #2065, #2077, #2079, #2081, #2086, #2087, #2115, #2120, #2123, #2128).
+- **Workflow semantics and edge sync clarity**: Workflows now derive environment behavior from bindings instead of the legacy `kind` field, support multi-twin perception on edge, publish `sync_workflows` immediately when run-on-edge workflows activate, and expose operator-triggered sync from the twin editor plus an `--edge-active` CLI filter (#2054, #2071, #2090, #2063, #2112, #2114).
+- **Environment and template UX**: The create-environment flow was redesigned into a full-screen multi-step experience, AI environment creation now opens the assistant on a blank environment, public templates clone correctly across workspaces, and template publishing supports public/workspace visibility with workflow summaries (#2053, #2059, #2060, #2119, #2154).
+- **Edge device observability**: The Edge Devices tab now follows live MQTT heartbeats, shows host/IP/uptime/stream health, filters archived tombstones, uses a compact row layout, and updates backend edge heartbeat state from `edge_health` messages (#2137, #2140, #2141).
+- **Model and catalog UX**: ML models now expose a typed edge runtime selector; the model picker has higher-contrast filters, tokenized search, and greys out edge-incompatible models in camera-frame chains with clear reasons and override affordances (#2076, #2146, #2155).
+- **Operator controls**: Added cloud-recording toggles per twin, an alert-overlay visibility toggle, live-mode hardware-dialog suppression when hardware already exists, improved onboarding overlay dark-mode readability, and route-safe environment creation redirects (#2046, #2095, #2147, #2151, #2158, #2145, #2099).
 
 ## SDK
 
 ### Python SDK
 
-- **Perception/runtime correctness**: ONNX YOLO postprocessing now applies per-class NMS; MQTT topic handlers are deduped to prevent WebRTC answer/candidate storms; annotate publishes overlay payloads on a dedicated frame overlay channel; and device fingerprinting has safer hostname fallbacks.
-- **Dataset and media support**: Python SDK schemas and bindings were updated for dataset import/visualization flows, and camera streaming paths gained stronger reconnect behavior for long-lived WebRTC sessions.
+- **Perception/runtime correctness**: ONNX YOLO postprocessing now applies per-class NMS; MQTT topic handlers are deduped to prevent WebRTC answer/candidate storms; annotate publishes overlay payloads on a dedicated frame overlay channel; and device fingerprinting has safer hostname fallbacks (#2133, #2153, #2140).
+- **Dataset and media support**: Python SDK schemas and bindings were updated for dataset import/visualization flows, and camera streaming paths gained stronger reconnect behavior for long-lived WebRTC sessions (#2038, #2051, #2069, #2130).
+- **Internal distribution hardening**: Video-sync packaging was obfuscated, CLI/internal install scripts gained better Buildkite authentication and redaction, and `sync-assets` can filter by `--registry-vendor` for workspace-scoped catalog syncs (#2036, #2157).
 
 ### C++ SDK
 
-- **API compatibility maintenance**: Updated the generated assets client call shape after pricing filters expanded the list-assets API,.
+- **API compatibility maintenance**: Updated the generated assets client call shape after pricing filters expanded the list-assets API, and kept C++ recording pipeline CI coverage aligned with the release (#2068).
 
 ## Bug Fixes
 
@@ -283,12 +281,14 @@ The `controller:dji-keyboard:v1` policy carries the requirement under `metadata.
 - Fixed AI environment creation hitting a shadowed backend endpoint, public template clone 403s, and wrong redirects after environment creation.
 - Fixed attachment ACL gaps, including environment-map parent access handling.
 - Fixed long robot recordings crashing playback by streaming signed Parquet data around the seek point.
+- Fixed edge worker install/build regressions by installing the local SDK wheel with required extras and smoke-testing `ultralytics`/`zenoh`.
 - Fixed edge workflow codegen bugs around detection confidence, empty twin UUID chains, spatial-filter bbox normalization, alert dedupe bypass for re-firing cooldowns, anonymize fail-closed behavior, and cloud-vs-edge model gate scope.
 - Fixed edge-core worker lifecycle issues: no unnecessary worker image pull when no active workflows exist, two-strike stale-worker cleanup, symmetric worker restart after edge-core restart, and graceful `docker stop` semantics.
 - Fixed CLI MQTT `topic_prefix` forwarding so workflow sync commands reach prefixed edge deployments.
 - Fixed camera driver WebRTC streams going silent after consumers disconnect, and fixed SDK MQTT handler accumulation that caused repeated WebRTC answers/candidates.
 - Fixed Edge Devices status drift, stale online fallbacks, cross-workspace tombstone visibility, and unresolved-edge status rendering.
 - Fixed GO2 driver dynamic-IP handling and filtering of simulated teleop commands.
+- Fixed the DJI Android smoke-test/degraded-mode path, Sentry empty-DSN startup crash, and CI emulator working-directory issues.
 - Fixed live-mode hardware dialog false positives by checking MQTT, REST, and historical edge-device presence.
 - Fixed onboarding overlay dark-mode contrast and removed an exposed close button.
 - Removed a sensitive token from Terraform configuration.
@@ -303,6 +303,7 @@ The `controller:dji-keyboard:v1` policy carries the requirement under `metadata.
 - **Mission orchestration foundation**: Introduced the initial Mission model/renaming and planning primitives that connect mission authoring/execution flows across backend, frontend, and runtime paths.
 - **Replay intelligence overlays**: Added timeline event APIs and UI markers for alerts + telemetry, including twin-level filtering for replay investigations.
 - **Database-backed feature flag platform**: Replaced hardcoded flags with a DB catalog and added global, organization, and user-level rollout controls with explicit precedence.
+- **Uptime Kuma infrastructure**: Added a dedicated GCP Uptime Kuma stack with dev/staging/production environments and HTTPS-only access for platform monitoring.
 
 ## Feature Improvements
 
@@ -311,6 +312,7 @@ The `controller:dji-keyboard:v1` policy carries the requirement under `metadata.
 - **Shared-view performance and reliability**: Environment viewer requests now pass a dedicated view token header, isolate viewer query caches, and skip unnecessary data/subscriptions in view-only mode.
 - **Public website messaging polish**: Iterated homepage narrative and interactive hero/code showcase for a simpler, higher-clarity value proposition.
 - **Simulation and vision UX upgrades**: Improved virtual camera live-feed support and added camera FOV cone visualization in 3D environments.
+- **Catalog and seeding maintenance**: Refactored controller/model seed catalogs and updated OpenARM references for staging/prod compatibility.
 
 ## SDK
 
