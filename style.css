@@ -150,14 +150,43 @@ body {
   }
 }
 
-/* Center the Welcome article between the navigation and page outline on wide screens. */
-@media (min-width: 1536px) {
-  #content-area:has(> #content[data-page-href="/overview"]) {
+/* Center the Welcome article between the desktop navigation and page outline. */
+@media (min-width: 1024px) {
+  #content-container:has(#content:is([data-page-href="/overview"], [data-page-href="/src/_props/overview"])) #content-area {
     flex-grow: 0;
-    width: min(100%, 44rem);
+    width: 100%;
+    max-width: 44rem;
     min-width: 0;
     margin-inline: auto;
     padding-inline: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  #content-container:has(#content:is([data-page-href="/overview"], [data-page-href="/src/_props/overview"])) {
+    --welcome-column-gap: clamp(2rem, calc(12.5vw - 8rem), 4rem);
+
+    & > :has(> #content-area) {
+      column-gap: var(--welcome-column-gap);
+      padding-inline-start: var(--welcome-column-gap);
+    }
+
+    & #table-of-contents-layout {
+      padding-inline: 0 2.5rem;
+    }
+  }
+}
+
+/* Separate the page outline heading from its icon and its first entry. */
+#content-container:has(#content:is([data-page-href="/overview"], [data-page-href="/src/_props/overview"])) #table-of-contents nav > h2 {
+  margin-block-end: 0.5rem;
+
+  & > button {
+    column-gap: 0.5rem;
+  }
+
+  & > button > span {
+    margin-inline: 0;
   }
 }
 
