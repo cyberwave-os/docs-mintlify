@@ -294,3 +294,8 @@ html.dark pre.shiki.dark-plus [style*="--shiki-dark:#DCDCAA"] {
 .sidebar-group-header:has(+ .sidebar-group button[data-nav-href="/overview/hello-robot"]) {
   display: none;
 }
+
+/* Space the changelog table-of-contents label from its icon. */
+body:has(#sidebar a[href="/changelog"][aria-current="page"]) [data-layout-item="toc-title"] > button {
+  column-gap: 0.5rem;
+}
