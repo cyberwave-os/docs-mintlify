@@ -150,6 +150,17 @@ body {
   }
 }
 
+/* Center the Welcome article between the navigation and page outline on wide screens. */
+@media (min-width: 1536px) {
+  #content-area:has(> #content[data-page-href="/overview"]) {
+    flex-grow: 0;
+    width: min(100%, 44rem);
+    min-width: 0;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+}
+
 /* Welcome uses quiet, consistently sized icons; accent only on interaction. */
 #content .welcome-card [data-component-part="card-icon"],
 #content .welcome-card [data-component-part="card-icon"] > svg {
