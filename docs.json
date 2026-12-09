@@ -829,14 +829,8 @@
       },
       {
         "tab": "Changelog",
-        "groups": [
-          {
-            "group": "Changelog",
-            "icon": "clock-rotate-left",
-            "pages": [
-              "changelog"
-            ]
-          }
+        "pages": [
+          "changelog"
         ]
       }
     ]
