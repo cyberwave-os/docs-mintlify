@@ -4,25 +4,8 @@
   "name": "Cyberwave Docs",
   "colors": {
     "primary": "#00b5dd",
-    "light": "#1CCFF4",
-    "dark": "#0A7194"
-  },
-  "appearance": {
-    "default": "dark"
-  },
-  "background": {
-    "color": {
-      "light": "#FAFAFA",
-      "dark": "#080E1C"
-    }
-  },
-  "fonts": {
-    "heading": {
-      "family": "APK-Galeria",
-      "source": "/assets/fonts/APK-Galeria-Medium.woff2",
-      "format": "woff2",
-      "weight": 500
-    }
+    "light": "#33cfef",
+    "dark": "#0091b1"
   },
   "favicon": "/favicon.svg",
   "navigation": {
@@ -106,71 +89,65 @@
           },
           {
             "group": "Simulate & test",
+            "icon": "cube",
             "pages": [
+              "overview/hello-robot",
+              "overview/features/simulation",
+              "feature-reference/environment-editor/simulation-view",
+              "feature-reference/environment-editor/simulation-timing",
               {
-                "group": "Simulate & test",
-                "expanded": false,
-                "icon": "cube",
+                "group": "Environments & editor",
+                "icon": "map",
                 "pages": [
-                  "overview/hello-robot",
-                  "overview/features/simulation",
-                  "feature-reference/environment-editor/simulation-view",
-                  "feature-reference/environment-editor/simulation-timing",
+                  "overview/features/environment",
+                  "feature-reference/environment-editor",
+                  "feature-reference/environment-editor/assistant-asset-generation",
+                  "feature-reference/environment-editor/environment-templates",
+                  "feature-reference/environment-editor/fixed-base-objects",
+                  "feature-reference/environment-editor/disable-collision",
+                  "feature-reference/environment-editor/point-cloud-import",
                   {
-                    "group": "Environments & editor",
-                    "icon": "map",
+                    "group": "Maps & navigation",
+                    "icon": "route",
                     "pages": [
-                      "overview/features/environment",
-                      "feature-reference/environment-editor",
-                      "feature-reference/environment-editor/assistant-asset-generation",
-                      "feature-reference/environment-editor/environment-templates",
-                      "feature-reference/environment-editor/fixed-base-objects",
-                      "feature-reference/environment-editor/disable-collision",
-                      "feature-reference/environment-editor/point-cloud-import",
-                      {
-                        "group": "Maps & navigation",
-                        "icon": "route",
-                        "pages": [
-                          "feature-reference/environment-editor/geo-reference",
-                          "feature-reference/environment-editor/map-waypoints",
-                          "feature-reference/environment-editor/generated-occupancy-map",
-                          "feature-reference/environment-editor/waypoint-reachability"
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "group": "Twins",
-                    "icon": "clone",
-                    "pages": [
-                      "overview/features/digital-twin",
-                      "feature-reference/catalog",
-                      "feature-reference/digital-twins",
-                      "feature-reference/digital-twins/mimic-joints",
-                      "feature-reference/twin-live-position-and-frames",
-                      "feature-reference/telemetry-event-time"
-                    ]
-                  },
-                  {
-                    "group": "Teleoperation & poses",
-                    "icon": "gamepad",
-                    "pages": [
-                      "feature-reference/environment-editor/teleoperation",
-                      "feature-reference/arm-commands",
-                      "feature-reference/arm-cartesian-control",
-                      "feature-reference/twin-saved-poses",
-                      "feature-reference/twin-movements",
-                      "feature-reference/twin-joint-home-positions"
-                    ]
-                  },
-                  {
-                    "group": "Live view",
-                    "icon": "video",
-                    "pages": [
-                      "feature-reference/environment-editor/driver-logs",
-                      "overview/tools/custom-webrtc-consumer"
+                      "feature-reference/environment-editor/geo-reference",
+                      "feature-reference/environment-editor/map-waypoints",
+                      "feature-reference/environment-editor/generated-occupancy-map",
+                      "feature-reference/environment-editor/waypoint-reachability"
                     ]
                   }
+                ]
+              },
+              {
+                "group": "Twins",
+                "icon": "clone",
+                "pages": [
+                  "overview/features/digital-twin",
+                  "feature-reference/catalog",
+                  "feature-reference/digital-twins",
+                  "feature-reference/digital-twins/mimic-joints",
+                  "feature-reference/twin-live-position-and-frames",
+                  "feature-reference/telemetry-event-time"
+                ]
+              },
+              {
+                "group": "Teleoperation & poses",
+                "icon": "gamepad",
+                "pages": [
+                  "feature-reference/environment-editor/teleoperation",
+                  "feature-reference/arm-commands",
+                  "feature-reference/arm-cartesian-control",
+                  "feature-reference/twin-saved-poses",
+                  "feature-reference/twin-movements",
+                  "feature-reference/twin-joint-home-positions"
+                ]
+              },
+              {
+                "group": "Live view",
+                "icon": "video",
+                "pages": [
+                  "feature-reference/environment-editor/driver-logs",
+                  "overview/tools/custom-webrtc-consumer"
                 ]
               }
             ]
@@ -535,7 +512,8 @@
             "icon": "key",
             "pages": [
               "feature-reference/api-tokens",
-              "billing/credits"
+              "billing/credits",
+              "billing/hardware-purchases"
             ]
           },
           {
@@ -829,8 +807,14 @@
       },
       {
         "tab": "Changelog",
-        "pages": [
-          "changelog"
+        "groups": [
+          {
+            "group": "Changelog",
+            "icon": "clock-rotate-left",
+            "pages": [
+              "changelog"
+            ]
+          }
         ]
       }
     ]
