@@ -75,28 +75,45 @@ Open any environment in the editor and click **Simulate** in the top bar.
 
 [Playground](/feature-reference/environment-editor#simulate-tab-playground-physics) is a lightweight rigid-body simulator that runs entirely in your browser, using your machine's compute. There's nothing to install and nothing to wait for; it's running the moment the page loads.
 
-- **Fastest feedback loop**: change a joint target in code, see the twin move in the viewport.
-- **Great for sanity checks**: verify motion plans, joint limits, and basic collisions before going live.
-- **Works offline from cloud compute**: every browser is its own simulator.
-
 #### Run an existing SO-101 Python script
 
 1. Open the Cyberwave environment that contains your SO-101 twin. Click **Simulate**, open **Simulation setup**, select **Playground**, and turn on **Enable Physics**. Keep the tab open while your script runs.
-2. On the machine where you already run your script, install the Cyberwave SDK with `python -m pip install cyberwave` and [set `CYBERWAVE_API_KEY`](/overview/tools/python-sdk#authentication).
-3. Select your existing twin by UUID. Keep your script's motion-planning logic and replace the call that sends a command to the physical arm with an SDK joint command. Try one joint first.
+2. Run [`cyberwave environment list --json`](/overview/tools/cli#cyberwave-environment) and copy the UUID of the environment you opened. In the [Get Environment Twins API reference](/api-reference/rest/DefaultApi#src_app_api_environments_get_environment_twins), use that UUID as the path parameter and copy the `uuid` of the SO-101 from the response. Use the twin's UUID in the script below.
+3. On the machine where you run your script, install the Cyberwave SDK with `python -m pip install cyberwave` and [set `CYBERWAVE_API_KEY`](/overview/tools/python-sdk#authentication). Run this check before adapting your existing motion code.
 
 ```python
+from math import degrees
+from time import monotonic, sleep
+
 from cyberwave import Cyberwave
 
 cw = Cyberwave()
 arm = cw.twin(twin_id="YOUR_SO101_TWIN_UUID")
 cw.affect("playground")
-arm.joints.set("shoulder_pan", 30, degrees=True)
+
+joint = "shoulder_pan"
+target = 10
+arm.joints.set(joint, target, degrees=True)
+
+deadline = monotonic() + 10
+while monotonic() < deadline:
+    position = arm.joints.get(what_joints=[joint]).get(joint)
+    if position is not None and abs(degrees(position) - target) <= 2:
+        print(f"{joint}: {degrees(position):.1f} degrees")
+        break
+    sleep(0.25)
+else:
+    raise TimeoutError("The reported joint position did not reach the target.")
 ```
 
-Run the script locally. In the **Simulate** tab, check that the selected twin's shoulder moves. If it stays still, verify that the tab is open to the environment that owns the twin UUID and is in **Simulate** mode. Check your script's output for authentication or twin lookup errors. Match the units in your motion code to the SDK call. The example uses degrees.
+If the joint already sits near 10 degrees, try a different target within its
+limits. In **Simulate**, check that the shoulder moves and that the script
+reports a position within two degrees of the target. Joint readings are in
+radians, so the script converts them to degrees.
 
-If Safari shows a blank 3D viewport or a rendering error, reload the environment and reopen **Simulate**. If the error persists, try the same environment in another browser to check whether the issue is specific to Safari.
+If the command times out, check that the UUID belongs to the twin visible in the
+open **Simulate** tab and that **Enable Physics** is on. For a blank viewport or
+a MuJoCo startup failure, see [simulation troubleshooting](/support/troubleshooting#simulation-and-runtime-mode).
 
 If your script reads camera frames through the SDK or depends on contact-rich physics, use [MuJoCo](#mujoco-contact-rich-physics-your-way). To run on a physical SO-101, first follow the [hardware setup guide](/tutorials/so101-teleop-dataset#step-2-pair-the-hardware), pair the arm with its twin, and verify the connection in **Live** before sending commands from the script.
 
