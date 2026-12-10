@@ -79,15 +79,26 @@ Open any environment in the editor and click **Simulate** in the top bar.
 - **Great for sanity checks**: verify motion plans, joint limits, and basic collisions before going live.
 - **Works offline from cloud compute**: every browser is its own simulator.
 
+#### Run an existing SO-101 Python script
+
+1. Open the Cyberwave environment that contains your SO-101 twin. Click **Simulate**, open **Simulation setup**, select **Playground**, and turn on **Enable Physics**. Keep the tab open while your script runs.
+2. On the machine where you already run your script, install the Cyberwave SDK with `python -m pip install cyberwave` and [set `CYBERWAVE_API_KEY`](/overview/tools/python-sdk#authentication).
+3. Select your existing twin by UUID. Keep your script's motion-planning logic and replace the call that sends a command to the physical arm with an SDK joint command. Try one joint first.
+
 ```python
 from cyberwave import Cyberwave
 
 cw = Cyberwave()
-arm = cw.twin("the-robot-studio/so101")
-cw.affect("playground")          # subsequent commands run in the free Playground
+arm = cw.twin(twin_id="YOUR_SO101_TWIN_UUID")
+cw.affect("playground")
 arm.joints.set("shoulder_pan", 30, degrees=True)
-arm.joints.set("elbow_flex",   -45, degrees=True)
 ```
+
+Run the script locally. In the **Simulate** tab, check that the selected twin's shoulder moves. If it stays still, verify that the tab is open to the environment that owns the twin UUID and is in **Simulate** mode. Check your script's output for authentication or twin lookup errors. Match the units in your motion code to the SDK call. The example uses degrees.
+
+If Safari shows a blank 3D viewport or a rendering error, reload the environment and reopen **Simulate**. If the error persists, try the same environment in another browser to check whether the issue is specific to Safari.
+
+If your script reads camera frames through the SDK or depends on contact-rich physics, use [MuJoCo](#mujoco-contact-rich-physics-your-way). To run on a physical SO-101, first follow the [hardware setup guide](/tutorials/so101-teleop-dataset#step-2-pair-the-hardware), pair the arm with its twin, and verify the connection in **Live** before sending commands from the script.
 
 {/* stub — this section will be curated by a human before publishing */}
 
