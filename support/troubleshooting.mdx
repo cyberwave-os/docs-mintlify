@@ -96,6 +96,44 @@ Search this page for the text of your error. Each entry gives the message as the
 ## Simulation and runtime mode
 
 <AccordionGroup>
+  <Accordion title="Blank 3D viewport or WebGL: context lost">
+    If the scene went blank in Safari, open the browser developer console and
+    check for `WebGL: context lost`. Save the console error before reloading the
+    environment. Reopen **Simulate** after the scene loads.
+
+    If it recurs, try the same environment in another browser. A passing WebGL
+    test in a separate tab confirms that the browser can create a WebGL context
+    there. For [support](#still-stuck), include the environment URL, OS,
+    browser version, and whether the same scene loaded in the other browser.
+  </Accordion>
+
+  <Accordion title="Simulation did not become active (status: stopped)">
+    In the editor, select **Simulate** and open its status card. Check which
+    engine you selected and whether the run is booting, running, or stopped.
+    If the run is still loading, wait for **Running** before sending commands
+    or reading sensors. If it is stopped, check whether its configured duration
+    elapsed or another run was started in the same environment. Confirm that
+    each twin [supports MuJoCo](/feature-reference/catalog/simulation-support)
+    before starting a new run.
+
+    If startup stops again, capture the status card message, environment UUID,
+    run UUID if shown, the timestamp with time zone, and the full SDK
+    traceback. If a workflow started the run or failed downstream, include
+    the failed node and its error from the [workflow execution](/feature-reference/workflows).
+    Share those details with [support](#still-stuck).
+  </Accordion>
+
+  <Accordion title="HTTP 500 when starting or using a simulation">
+    Capture the failing operation, HTTP method and path if available, timestamp
+    with time zone, response body, and request ID if the response includes one.
+    Check the **Simulate** status card before retrying a start request. If a run
+    is already active, confirm its state before issuing another command.
+
+    If the error repeats, send the details to [support](#still-stuck) with the
+    environment UUID, SDK version, and the smallest script that reproduces the
+    problem. Remove tokens and authorization headers from anything you share.
+  </Accordion>
+
   <Accordion title="WARNING: affect('mujoco') selected a MuJoCo simulation runtime, but no environment is set">
     **Message**
 
