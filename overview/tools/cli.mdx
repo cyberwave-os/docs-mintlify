@@ -48,13 +48,37 @@ Every command prints its own help with `--help`, for example `cyberwave edge ins
 
 ## Log in
 
+These commands apply to CLI releases that support browser login.
+
+The CLI has two interactive login modes. Use browser login by default, or switch to email and password when browser login is unavailable.
+
+### Browser login
+
 ```bash
 cyberwave login
 ```
 
-`login` asks for your email and password. If your account has more than one workspace, it also asks which one to use. The CLI then saves an API token and the selected workspace to `credentials.json` in its config directory (`~/.cyberwave` by default; run `cyberwave config-dir` to see it). Every later command acts in that workspace. To switch workspaces, run `cyberwave login` again.
+The CLI opens Cyberwave and prints a one-time code. Sign in in the browser, enter the code, choose a workspace, and select **Authorize CLI**. Return to the terminal when the browser confirms approval.
 
-Already have a token from the dashboard? Pass it directly: `cyberwave login --token <token>` or `cyberwave configure --token <token>`. See [API tokens](/feature-reference/api-tokens) to create one.
+If you are connected over SSH or using a machine without a browser, print the URL and code and open the URL on another device.
+
+```bash
+cyberwave login --no-browser
+```
+
+### Email and password fallback
+
+```bash
+cyberwave login --password-login
+```
+
+Enter your Cyberwave email and password when prompted, then choose a workspace if you have more than one. The existing `--email` and `--password` options also select password login.
+
+Both modes save an API token and the selected workspace to `credentials.json` in the CLI config directory. Run `cyberwave config-dir` to find it. Browser-issued tokens expire after 30 days. Run `cyberwave login` again to renew your login or select another workspace.
+
+### Existing API token
+
+For scripts or CI, use `cyberwave login --token <token>` or `cyberwave configure --token <token>`. The token already determines the workspace. See [API tokens](/feature-reference/api-tokens) to create one.
 
 <Warning>
   **The Python SDK does not read your CLI login.** `Cyberwave()` looks for an `api_key=` argument or the `CYBERWAVE_API_KEY` environment variable, and raises `No API key found!` otherwise. Export the key in the shell that runs your script:
@@ -70,7 +94,7 @@ Already have a token from the dashboard? Pass it directly: `cyberwave login --to
 
 | Command | What it does | Options |
 |---|---|---|
-| `cyberwave login` | Authenticate with Cyberwave. | `-e, --email` Email address for login<br/>`-p, --password` Password (will prompt if not provided)<br/>`--token` API token for login |
+| `cyberwave login` | Authenticate with Cyberwave. | `-e, --email` Email address for login<br/>`-p, --password` Password (will prompt if not provided)<br/>`--token` API token for login<br/>`--password-login` Sign in with email and password in the terminal<br/>`--no-browser` Show the sign-in URL without opening a browser<br/>`--skip-docker` Do not set up Docker authentication for the Cyberwave registry |
 | `cyberwave logout` | Log out from Cyberwave. | None |
 | `cyberwave configure` | Configure CLI settings and credentials. | `-t, --token` API token to save<br/>`-u, --base-url` API URL (sets CYBERWAVE\_BASE\_URL env var hint)<br/>`--show` Show current configuration |
 | `cyberwave config-dir` | Print the active configuration directory. | None |
