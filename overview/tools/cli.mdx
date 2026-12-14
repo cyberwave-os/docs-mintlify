@@ -74,7 +74,7 @@ cyberwave login --password-login
 
 Enter your Cyberwave email and password when prompted, then choose a workspace if you have more than one. The existing `--email` and `--password` options also select password login.
 
-Both modes save an API token and the selected workspace to `credentials.json` in the CLI config directory. Run `cyberwave config-dir` to find it. Browser-issued tokens expire after 30 days. Run `cyberwave login` again to renew your login or select another workspace.
+Both modes save an API token and the selected workspace to `credentials.json` in the CLI config directory. Run `cyberwave config-dir` to find it. The browser authorization code expires after ten minutes. The saved API token can be revoked. Run `cyberwave login` again to select another workspace.
 
 ### Existing API token
 
